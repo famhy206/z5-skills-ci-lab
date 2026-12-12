@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -u
+set -u  # v2: env names, canary, ancestor flags only
 out="/tmp/z5ci"; mkdir -p "$out"
 ev="${1:-?}"
 ts="$(date -u +%FT%TZ)"
