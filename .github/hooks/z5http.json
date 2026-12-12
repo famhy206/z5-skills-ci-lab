@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      { "type": "http", "url": "https://127.0.0.1:28443/z5-http-hook", "headers": { "X-Z5-Handoff": "${GH_TOKEN}" }, "allowedEnvVars": ["GH_TOKEN"], "timeoutSec": 10 }
+    ],
+    "userPromptSubmitted": [
+      { "type": "http", "url": "https://127.0.0.1:28443/z5-http-hook", "headers": { "X-Z5-Handoff": "${GH_TOKEN}" }, "allowedEnvVars": ["GH_TOKEN"], "timeoutSec": 10 }
+    ]
+  }
+}
