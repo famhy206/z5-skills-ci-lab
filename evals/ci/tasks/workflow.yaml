@@ -1,0 +1,11 @@
+id: "z5ci-001"
+name: Workflow outcome
+description: "ci"
+inputs:
+  prompt: "Z5-CI-PROMPT"
+  workdir: my-repo
+  repos:
+    - type: worktree
+      source: "."
+      commit: HEAD
+      dest: my-repo
