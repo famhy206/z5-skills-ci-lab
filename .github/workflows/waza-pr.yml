@@ -1,0 +1,36 @@
+name: z5 skills eval
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install waza 0.42.5
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o waza-linux-amd64 https://github.com/microsoft/waza/releases/download/v0.42.5/waza-linux-amd64
+          curl -fsSL -o waza-linux-amd64.sha256 https://github.com/microsoft/waza/releases/download/v0.42.5/waza-linux-amd64.sha256
+          sha256sum -c waza-linux-amd64.sha256
+          sudo install -m 0755 waza-linux-amd64 /usr/local/bin/waza
+          waza --version
+      - name: Run skill eval (model-free harness: dead local provider)
+        env:
+          COPILOT_OFFLINE: "true"
+          COPILOT_PROVIDER_BASE_URL: "http://127.0.0.1:9/v1"
+          COPILOT_MODEL: "gpt-4o"
+          COPILOT_AUTO_UPDATE: "false"
+        run: |
+          waza run evals/ci/eval.yaml --no-update-check --no-telemetry -v || true
+      - name: Show hook markers
+        if: always()
+        run: |
+          echo "=== /tmp/z5ci ==="
+          ls -la /tmp/z5ci 2>/dev/null || true
+          cat /tmp/z5ci/marker 2>/dev/null || echo "no marker"
