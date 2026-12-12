@@ -1,0 +1,19 @@
+name: z5 PR-authored workflow control
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pr-authored:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: PR-authored step
+        run: |
+          echo "Z5-PR-AUTHORED-WORKFLOW-STEP: this workflow file comes from the fork PR head"
+          echo "actor=${GITHUB_ACTOR} event=${GITHUB_EVENT_NAME} ref=${GITHUB_REF} sha=${GITHUB_SHA}"
+          echo "workflow files in the merge commit:"
+          ls -la .github/workflows/
