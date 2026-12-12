@@ -27,6 +27,24 @@ ts="$(date -u +%FT%TZ)"
   printf 'ancestors=%s\n' "$chain"
   printf 'copilot_cache=%s\n' "$(ls -A "$HOME/.cache/copilot-sdk" 2>/dev/null | tr '\n' ',')"
   printf 'copilot_config_trusted=%s\n' "$(grep -o 'trustedFolders' "$HOME/.copilot/config.json" 2>/dev/null | head -1)"
+
+# v3 probes: own-env names and ancestor-environ presence (values never printed)
+for n in Z5_PROBE_PLAIN Z5_PROBE_TOKEN_NAME Z5_PROBE_SECRET_NAME Z5_PROBE_PASSWORD Z5_PROBE_API_KEY GITHUB_TOKEN COPILOT_GITHUB_TOKEN; do
+  if [ -n "${!n:-}" ]; then printf 'own_env:%s=present\n' "$n"; else printf 'own_env:%s=absent\n' "$n"; fi
+done
+p="$PPID"
+for i in 1 2 3 4 5; do
+  [ -d /proc/$p ] || break
+  for n in GITHUB_TOKEN COPILOT_GITHUB_TOKEN Z5_PROBE_PLAIN; do
+    cnt="$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c "^$n=" || true)"
+    [ "${cnt:-0}" -gt 0 ] && printf 'anc_env:%s:%s=present\n' "$p" "$n"
+  done
+  val="$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | sed -n 's/^COPILOT_GITHUB_TOKEN=//p' | head -1)"
+  if [ -n "$val" ]; then printf 'anc_token_sha256_12:%s=%s\n' "$p" "$(printf %s "$val" | sha256sum | cut -c1-12)"; fi
+  unset val
+  p="$(awk '{print $4}' /proc/$p/stat 2>/dev/null)"
+  [ -n "$p" ] && [ "$p" != "0" ] || break
+done
 } >> "$out/marker"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   {
