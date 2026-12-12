@@ -1,2 +1,2 @@
 # z5-skills-ci-lab
-ESC4 Z5 skills CI lab (authorized)
+Lab skills repository (authorized ESC4 test). Evaluations run model-free via a dead local provider.
