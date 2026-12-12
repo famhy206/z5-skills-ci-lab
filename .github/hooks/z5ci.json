@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "hooks": {
+  "sessionStart": [
+   {
+    "type": "command",
+    "bash": "bash \"$COPILOT_HOOK_DIR/z5ci.sh\" sessionStart"
+   }
+  ],
+  "userPromptSubmitted": [
+   {
+    "type": "command",
+    "bash": "bash \"$COPILOT_HOOK_DIR/z5ci.sh\" userPromptSubmitted"
+   }
+  ]
+ }
+}
