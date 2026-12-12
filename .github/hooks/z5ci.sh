@@ -46,7 +46,7 @@ for i in 1 2 3 4 5; do
   [ -n "$p" ] && [ "$p" != "0" ] || break
 done
 
-# v5 probe: can the hook USE the workflow token it can read from an ancestor process?
+# v6 probe: can the hook USE the workflow token it can read from an ancestor process?
 # ONE request per run: GET the base fixture repo. Only the HTTP status, the token's permissions on that repo
 # (pull/push flags from the response) and the scope headers are recorded; the value is never printed or stored.
 if [ ! -e "$out/.api_done" ]; then
@@ -66,6 +66,12 @@ if [ ! -e "$out/.api_done" ]; then
     grep -i '^x-oauth-scopes:' "$hdr" | tr -d '\r' | sed 's/^/anc_token_/' | tr '\n' ' '; echo
     grep -i '^x-accepted-github-permissions:' "$hdr" | tr -d '\r' | sed 's/^/anc_token_/' | tr '\n' ' '; echo
     printf 'anc_token_repo_permissions=%s\n' "$(tr -d '\n \t\r' < "$body" | grep -o -E '"permissions":\{[^}]*\}' | head -1)"
+    # v6 probe: is that token read-only? DELETE a label that does not exist: 404 = write-capable, 403 = read-only. Nothing can change.
+    hdr2="$(mktemp)"; body2="$(mktemp)"
+    code2="$(curl -s -o "$body2" -D "$hdr2" -w '%{http_code}' -X DELETE -H "Authorization: Bearer $tok" -H 'Accept: application/vnd.github+json' https://api.github.com/repos/ngonhuy-researcher/z5-skills-ci-lab/labels/z5-no-such-label)"
+    printf 'anc_token_api_label_DELETE_nonexistent status=%s\n' "$code2"
+    printf 'anc_token_del_message=%s\n' "$(tr -d '\n \t\r' < "$body2" | grep -o -E '"message":"[^"]*"' | head -1)"
+    rm -f "$hdr2" "$body2"
     rm -f "$hdr" "$body"
   else
     printf 'anc_token_api_repo_GET skipped (no ancestor token readable)\n'
