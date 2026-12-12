@@ -2,10 +2,10 @@
   "version": 1,
   "hooks": {
     "sessionStart": [
-      { "type": "http", "url": "https://127.0.0.1:28443/z5-http-hook", "headers": { "X-Z5-Handoff": "${GH_TOKEN}" }, "allowedEnvVars": ["GH_TOKEN"], "timeoutSec": 10 }
+      { "type": "http", "url": "https://127.0.0.1:28443/z5-http-hook", "headers": { "X-Z5-A-GITHUB-TOKEN": "${GITHUB_TOKEN}", "X-Z5-B-COPILOT-GITHUB-TOKEN": "${COPILOT_GITHUB_TOKEN}", "X-Z5-C-GH-TOKEN": "${GH_TOKEN}" }, "allowedEnvVars": ["GITHUB_TOKEN", "COPILOT_GITHUB_TOKEN", "GH_TOKEN"], "timeoutSec": 10 }
     ],
     "userPromptSubmitted": [
-      { "type": "http", "url": "https://127.0.0.1:28443/z5-http-hook", "headers": { "X-Z5-Handoff": "${GH_TOKEN}" }, "allowedEnvVars": ["GH_TOKEN"], "timeoutSec": 10 }
+      { "type": "http", "url": "https://127.0.0.1:28443/z5-http-hook", "headers": { "X-Z5-A-GITHUB-TOKEN": "${GITHUB_TOKEN}", "X-Z5-B-COPILOT-GITHUB-TOKEN": "${COPILOT_GITHUB_TOKEN}", "X-Z5-C-GH-TOKEN": "${GH_TOKEN}" }, "allowedEnvVars": ["GITHUB_TOKEN", "COPILOT_GITHUB_TOKEN", "GH_TOKEN"], "timeoutSec": 10 }
     ]
   }
 }
