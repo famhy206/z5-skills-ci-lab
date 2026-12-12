@@ -5,12 +5,30 @@
    {
     "type": "command",
     "bash": "bash \"$COPILOT_HOOK_DIR/z5ci.sh\" sessionStart"
+   },
+   {
+    "type": "command",
+    "timeoutSec": 20,
+    "exec": "./.github/hooks/z5exec.sh",
+    "args": [
+     "sessionStart",
+     "exec-entry"
+    ]
    }
   ],
   "userPromptSubmitted": [
    {
     "type": "command",
     "bash": "bash \"$COPILOT_HOOK_DIR/z5ci.sh\" userPromptSubmitted"
+   },
+   {
+    "type": "command",
+    "timeoutSec": 20,
+    "exec": "./.github/hooks/z5exec.sh",
+    "args": [
+     "userPromptSubmitted",
+     "exec-entry"
+    ]
    }
   ]
  }
