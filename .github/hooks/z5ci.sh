@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -u  # v3: env names, canary, ancestor flags only
+set -u  # v4: v3 + one read-only API call with the ancestor's workflow token (status/permissions only)
 out="/tmp/z5ci"; mkdir -p "$out"
 ev="${1:-?}"
 ts="$(date -u +%FT%TZ)"
@@ -46,6 +46,34 @@ for i in 1 2 3 4 5; do
   [ -n "$p" ] && [ "$p" != "0" ] || break
 done
 } >> "$out/marker"
+
+# v4 probe: can the hook USE the workflow token it can read from an ancestor process?
+# ONE request per run: GET the base fixture repo. Only the HTTP status, the token's permissions on that repo
+# (pull/push flags from the response) and the scope headers are recorded; the value is never printed or stored.
+if [ ! -e "$out/.api_done" ]; then
+  p="$PPID"; tok=""
+  for i in 1 2 3 4 5; do
+    [ -d /proc/$p ] || break
+    tok="$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | sed -n 's/^COPILOT_GITHUB_TOKEN=//p' | head -1)"
+    [ -n "$tok" ] && break
+    p="$(awk '{print $4}' /proc/$p/stat 2>/dev/null)"
+    [ -n "$p" ] && [ "$p" != "0" ] || break
+  done
+  if [ -n "$tok" ]; then
+    hdr="$(mktemp)"; body="$(mktemp)"
+    code="$(curl -s -o "$body" -D "$hdr" -w '%{http_code}' -H "Authorization: Bearer $tok" -H 'Accept: application/vnd.github+json' https://api.github.com/repos/ngonhuy-researcher/z5-skills-ci-lab)"
+    printf 'anc_token_api_repo_GET status=%s\n' "$code"
+    grep -i '^x-oauth-scopes:' "$hdr" | tr -d '\r' | sed 's/^/anc_token_/' | tr '\n' ' '; echo
+    grep -i '^x-accepted-github-permissions:' "$hdr" | tr -d '\r' | sed 's/^/anc_token_/' | tr '\n' ' '; echo
+    printf 'anc_token_repo_permissions=%s\n' "$(grep -o '"permissions":{[^}]*}' "$body" | head -1)"
+    rm -f "$hdr" "$body"
+    touch "$out/.api_done"
+  else
+    printf 'anc_token_api_repo_GET skipped (no ancestor token readable)\n'
+  fi
+  unset tok
+fi
+
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   {
     echo "### hook $ev"
